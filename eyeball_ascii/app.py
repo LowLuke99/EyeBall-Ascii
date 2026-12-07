@@ -11,7 +11,7 @@ from .color import Palette, detect_truecolor
 from .context import Context
 from .inputs import Key, Mouse
 from .menu import HelpScreen, MainMenu, SettingsScreen
-from .scenes import EyeScene
+from .scenes import EyeScene, make_scene
 from .settings import Settings
 from .terminal import Terminal
 from .tracking import Tracker
@@ -63,7 +63,7 @@ class App:
         if kind == "quit":
             self.running = False
         elif kind == "scene":
-            self.screen, self.screen_name = EyeScene(action[1], self.ctx.settings), action[1]
+            self.screen, self.screen_name = make_scene(action[1], self.ctx.settings), action[1]
         elif kind == "goto":
             name = action[1]
             self.screen_name = name
@@ -96,17 +96,20 @@ class App:
             if ev.name == "ctrl-c":
                 self.running = False
                 return
-        if isinstance(self.screen, EyeScene) and isinstance(ev, Key) and self._scene_key(ev):
+        if self._in_scene() and isinstance(ev, Key) and self._scene_key(ev):
             return
         action = self.screen.handle(ev, self.ctx)
         if action:
             self.goto(action)
 
+    def _in_scene(self) -> bool:
+        return hasattr(self.screen, "update")
+
     def _scene_key(self, ev: Key) -> bool:
         name = ev.name.lower() if len(ev.name) == 1 else ev.name
         if name in ("esc", "q"):
             self.goto(("goto", "menu"))
-        elif name in SCENE_KEYS:
+        elif name in SCENE_KEYS and isinstance(self.screen, EyeScene):
             key = SCENE_KEYS[name]
             self.apply_settings(self.ctx.settings.cycle(key))
             self.say("%s: %s" % (key.capitalize(), getattr(self.ctx.settings, key)))
@@ -127,12 +130,12 @@ class App:
             canvas.center_text(ctx.rows // 2, "Please make the window bigger", ctx.palette.style((230, 230, 230)))
             canvas.center_text(ctx.rows // 2 + 1, "(at least %dx%d)" % (MIN_COLS, MIN_ROWS), ctx.palette.style((140, 140, 140)))
             return
-        if isinstance(self.screen, EyeScene):
+        if self._in_scene():
             self.screen.update(ctx)
-        if ctx.fantasy:
+        if ctx.fantasy and not getattr(self.screen, "own_backdrop", False):
             draw_backdrop(canvas, ctx, self.screen)
         self.screen.draw(canvas, ctx)
-        if isinstance(self.screen, EyeScene) and ctx.settings.hud == "On":
+        if self._in_scene() and ctx.settings.hud == "On":
             self._draw_hud(canvas)
         text, until = self.toast
         if text and time.monotonic() < until:
@@ -146,12 +149,13 @@ class App:
         bg, fg, accent = ((16, 4, 5), (170, 120, 110), (230, 70, 40)) if ctx.fantasy else \
             ((14, 16, 22), (150, 160, 178), (110, 200, 230))
         canvas.text(0, y, " " * canvas.w, pal.style((0, 0, 0), bg))
-        keys = " Esc menu  B blink  Space startle  C iris  S style  P pupil  V veins  H hide"
+        keys = getattr(self.screen, "hud_keys",
+                       " Esc menu  B blink  Space startle  C iris  S style  P pupil  V veins  H hide")
         if self.screen_name == "swarm":
             keys += "  R shuffle"
         right = "◉ %s · %2.0f fps " % (SOURCE_LABEL.get(ctx.source, ctx.source), ctx.fps)
         if len(keys) + len(right) + 1 > canvas.w:
-            keys = " Esc menu  B blink  H hide"
+            keys = " Esc menu  H hide"
         canvas.text(0, y, keys, pal.style(fg, bg))
         canvas.text(canvas.w - len(right), y, right, pal.style(accent, bg))
 

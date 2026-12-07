@@ -41,6 +41,8 @@ MENU_ITEMS = [
     ("The Eye", "One giant, hyper-detailed eye that never stops watching.", ("scene", "eye")),
     ("Pair of Eyes", "Two eyes that converge on your cursor, with brows that react.", ("scene", "pair")),
     ("Eye Swarm", "A wall of eyes, each with its own iris. Press R to reshuffle.", ("scene", "swarm")),
+    ("Sunset Swing", "A swing by a sunset lake. Seasons turn, butterflies dance.", ("scene", "lake")),
+    ("The Spider", "Something with eight legs is crawling across your screen...", ("scene", "spider")),
     ("Settings", "Iris colour, render style, skin, veins, tracking and more.", ("goto", "settings")),
     ("How to Use", "Controls, tracking modes and terminal tips.", ("goto", "help")),
     ("Quit", "Close your eyes. (The eye will miss you.)", ("quit",)),
@@ -75,6 +77,16 @@ HELP_TEXT = [
     ("k", "C / S / P / V  cycle iris colour / render style / pupil / veins"),
     ("k", "H              hide or show the help bar"),
     ("k", "Arrow keys     move the gaze (Tracking: Keyboard)"),
+    ("", ""),
+    ("h", "SUNSET SWING"),
+    ("k", "N              next season       F   freeze the season"),
+    ("k", "Space          push the swing    Click   scatter the butterflies"),
+    ("", "Butterflies dance around your cursor and rest on flowers when you stop."),
+    ("", ""),
+    ("h", "THE SPIDER"),
+    ("k", "+ / -          more or fewer spiders"),
+    ("k", "Space          scare them        Click   lure them (click ON one to shoo it)"),
+    ("", "Move the mouse and they stalk it. Leave it still and they wander."),
     ("", ""),
     ("h", "TERMINAL TIPS"),
     ("", "Terminal.app: View > Allow Mouse Reporting must be ticked (Cmd+R)."),
@@ -249,7 +261,7 @@ class MainMenu:
             else:
                 canvas.text(self.box_x + 1, row, "    %d  %s" % (i + 1, label), pal.style(c["text"]))
         canvas.center_text(y + bh, MENU_ITEMS[self.sel][1], pal.style(c["dim"]))
-        canvas.center_text(canvas.h - 1, "↑↓ choose · Enter select · 1-6 shortcut · mouse works too",
+        canvas.center_text(canvas.h - 1, "↑↓ choose · Enter select · 1-%d shortcut · mouse works too" % len(MENU_ITEMS),
                            pal.style(c["faint"]))
         if show_eye:
             ex, ey = self.box_x + self.box_w + 16, y + bh // 2

@@ -106,7 +106,7 @@ class CanvasTest(unittest.TestCase):
 
 class RenderSmokeTest(unittest.TestCase):
     def test_every_style_and_scene_renders(self):
-        for scene in ("eye", "pair", "swarm"):
+        for scene in ("eye", "pair", "swarm", "lake", "spider"):
             for style in OPTIONS["style"]:
                 for theme in OPTIONS["theme"]:
                     canvas = render_frame(Settings(style=style, theme=theme), scene, 90, 30, frames=5)

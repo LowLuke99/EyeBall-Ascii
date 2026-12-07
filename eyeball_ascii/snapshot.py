@@ -14,7 +14,7 @@ from .atmosphere import Atmosphere
 from .canvas import Canvas
 from .color import Palette
 from .context import Context
-from .scenes import EyeScene
+from .scenes import make_scene
 from .settings import Settings
 
 _FG = re.compile(r"38;2;(\d+);(\d+);(\d+)")
@@ -28,15 +28,15 @@ def render_frame(settings: Settings, scene: str, cols: int, rows: int,
     ctx = Context(palette=Palette(True), settings=settings, cols=cols, rows=rows, atmo=Atmosphere())
     ctx.target = target if target is not None else (cols * 0.8, rows * 0.3)
     ctx.source = "mouse"
-    sc = EyeScene(scene, settings)
+    sc = make_scene(scene, settings)
     for _ in range(frames):
         ctx.time += ctx.dt
         sc.update(ctx)
         ctx.atmo.update(ctx.dt, ctx.time, cols, rows, 0.0)
-    for e in sc.eyes:  # snapshot with eyes open
+    for e in getattr(sc, "eyes", ()):  # snapshot with eyes open
         e.state.blink, e.state.blink_t = 0.0, None
     canvas = Canvas(cols, rows)
-    if ctx.fantasy:
+    if ctx.fantasy and not getattr(sc, "own_backdrop", False):
         draw_backdrop(canvas, ctx, sc)
     sc.draw(canvas, ctx)
     return canvas

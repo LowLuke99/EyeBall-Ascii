@@ -18,7 +18,18 @@ from .textures import IRIS_PRESETS
 SCARY_IRISES = ("Hellfire", "Blood Moon", "Dragon Gold", "Crimson", "Cat Gold", "Toxic")
 
 SLEEP_AFTER = 40.0  # seconds without input before the eye gets drowsy
-SCENES = {"eye": "The Eye", "pair": "Pair of Eyes", "swarm": "Eye Swarm"}
+SCENES = {"eye": "The Eye", "pair": "Pair of Eyes", "swarm": "Eye Swarm", "lake": "Sunset Swing", "spider": "The Spider"}
+
+
+def make_scene(kind: str, settings: Settings):
+    """Build the screen for a scene name from SCENES."""
+    if kind == "lake":
+        from .lake import LakeScene
+        return LakeScene(settings)
+    if kind == "spider":
+        from .spider import SpiderScene
+        return SpiderScene(settings)
+    return EyeScene(kind, settings)
 
 
 @dataclass
